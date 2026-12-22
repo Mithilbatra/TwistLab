@@ -5,7 +5,7 @@ npm test          # unit and component tests (Vitest)
 npm run test:e2e  # end-to-end tests in a real browser (Playwright)
 ```
 
-The unit tests run in CI on every push, before the site is deployed. Randomised tests use a seeded generator, so a failure names the seed that reproduces it.
+CI runs all of them on every pull request, and the unit tests again before the site is deployed. Randomised tests use a seeded generator, so a failure names the seed that reproduces it.
 
 ## Engine
 
@@ -30,5 +30,5 @@ The unit tests run in CI on every push, before the site is deployed. Randomised 
 - **Animation**: the model comes to rest on exactly the logical state; finishing animations never changes the logical state; moves, undo and redo arriving mid-animation stay consistent.
 - **Algorithm library**: every OLL keeps the first two layers, every PLL only permutes the last layer, all 21 PLLs have distinct effects, and F2L and cross cases touch only what they should.
 - **Lessons**: each demonstration reaches its goal, practice positions keep earlier steps solved, and each situation named in the text matches the position shown.
-- **Stores and UI**: undo/redo, playback, the timer state machine, statistics, corrupt saved data, shortcuts standing down while typing, and key rebinding.
-- **End to end**: keyboard turning, algorithm execution, drag-to-turn in the correct direction, scramble/reset, the 2×2, a 5×5 and a 4×4, the Pyraminx and Megaminx, a Mirror Cube solved by shape and turned by dragging, a Square-1's jammed slash and keys, the Clock's flip and reverse, the library's look-only stage, lab and lesson demos, timer persistence across a reload, and the phone layout. Each flow must also run without console errors.
+- **Stores and UI**: undo/redo, playback, the timer state machine, statistics, corrupt saved data, a browser that refuses to save, shortcuts standing down while typing, and key rebinding.
+- **End to end**: keyboard turning, algorithm execution, drag-to-turn in the correct direction, scramble/reset, the 2×2, a 5×5 and a 4×4, the Pyraminx and Megaminx, a Mirror Cube solved by shape and turned by dragging, a Square-1's jammed slash and keys, the Clock's flip and reverse, the library's look-only stage, lab and lesson demos, timer persistence across a reload, and the phone layout. Each flow must also run without console errors. With WebGL missing, the app says so and still works.
