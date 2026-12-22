@@ -147,6 +147,21 @@ export function SettingsPanel() {
           </Button>
         </div>
       </section>
+
+      <section className="px-4 py-4">
+        <Label>About</Label>
+        <p className="mt-1 pb-1 text-xs text-muted [&_a]:text-zinc-100 [&_a]:underline [&_a]:underline-offset-2">
+          Built by{' '}
+          <a href="https://github.com/Mithilbatra" target="_blank" rel="noreferrer">
+            Mithil Batra
+          </a>
+          . The source is{' '}
+          <a href="https://github.com/Mithilbatra/TwistLab" target="_blank" rel="noreferrer">
+            on GitHub
+          </a>
+          .
+        </p>
+      </section>
     </div>
   );
 }
