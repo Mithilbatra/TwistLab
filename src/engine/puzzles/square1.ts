@@ -1,4 +1,5 @@
-import { clip, scale, shell, type Solid, type V3 } from '../core/geometry';
+import { clip, scale, shell, type Solid } from '../core/geometry';
+import { multiply, type Vec3 } from '../core/math';
 import { SyntaxProblem, type ParseResult } from '../core/MoveParser';
 import type { PieceMesh, PieceModel, Puzzle } from './PuzzleEngine';
 import { meshOf } from './twistPuzzle';
@@ -166,9 +167,9 @@ const isSolved = (s: Square1State) =>
 const DEG = Math.PI / 180;
 /** The middle layer's half-height, the cube's half-width being 1. */
 const MIDDLE_HALF = 0.32;
-const UP: V3 = [0, 1, 0];
+const UP: Vec3 = [0, 1, 0];
 /** The horizontal direction `phi` degrees clockwise from the right, seen from above: +x turning towards the front, +z. */
-const dir = (phi: number): V3 => [Math.cos(phi * DEG), 0, Math.sin(phi * DEG)];
+const dir = (phi: number): Vec3 => [Math.cos(phi * DEG), 0, Math.sin(phi * DEG)];
 /** The slash's cut runs through 105° (the front) and 285°; it turns about the line square to it. */
 const SLASH_AXIS = dir(15);
 
@@ -198,19 +199,13 @@ const yTurn = (deg: number) => {
   const s = Math.sin(deg * DEG);
   return [c, 0, s, 0, 1, 0, -s, 0, c];
 };
-const times = (a: readonly number[], b: readonly number[]) =>
-  a.map((_, i) => {
-    const r = i - (i % 3);
-    const c = i % 3;
-    return a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6];
-  });
 /** Half a turn about the slash's axis. */
 const FLIP = (() => {
   const [x, , z] = SLASH_AXIS;
   return [2 * x * x - 1, 0, 2 * x * z, 0, -1, 0, 2 * x * z, 0, 2 * z * z - 1];
 })();
 /** Every pose a piece can take: k twelfths clockwise seen from above (0–11), the same after the slash's flip (12–23). */
-const POSES = Array.from({ length: 24 }, (_, i) => times(yTurn(-30 * (i % 12)), i < 12 ? yTurn(0) : FLIP));
+const POSES = Array.from({ length: 24 }, (_, i) => multiply(yTurn(-30 * (i % 12)), i < 12 ? yTurn(0) : FLIP));
 
 function pose(s: Square1State, i: number): readonly number[] {
   if (i >= 16) return i === 17 && s.middle ? POSES[12] : POSES[0];
@@ -238,7 +233,7 @@ function turning(s: Square1State, move: Square1Move) {
 }
 
 function grips(s: Square1State, i: number) {
-  const out: { axis: V3; turn(direction: 1 | -1): Square1Move }[] = [];
+  const out: { axis: Vec3; turn(direction: 1 | -1): Square1Move }[] = [];
   // A drag that turns a piece the positive way round +y is anticlockwise seen from above: the top's -1, the bottom's +1.
   if (s.top.includes(i)) out.push({ axis: UP, turn: (d) => turn(-d, 0) });
   if (s.bottom.includes(i)) out.push({ axis: UP, turn: (d) => turn(0, d) });
@@ -247,7 +242,7 @@ function grips(s: Square1State, i: number) {
 }
 
 function cells(): Solid[] {
-  const cube = shell(([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as V3[]).map((n, colour) => ({ n, d: 1, colour })));
+  const cube = shell(([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as Vec3[]).map((n, colour) => ({ n, d: 1, colour })));
   const top = clip(cube, [0, -1, 0], -MIDDLE_HALF);
   const bottom = clip(cube, [0, 1, 0], -MIDDLE_HALF);
   const middle = clip(clip(cube, [0, 1, 0], MIDDLE_HALF), [0, -1, 0], MIDDLE_HALF);

@@ -1,21 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { ExtrudeGeometry, Matrix4, MeshStandardMaterial, Quaternion, Shape, Vector3, type Group, type Object3D } from 'three';
+import { ExtrudeGeometry, MeshStandardMaterial, Quaternion, Shape, Vector3, type Group, type Object3D } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { AnimationQueue } from '../../engine/animation/AnimationQueue';
 import type { CubeState } from '../../engine/core/CubeState';
-import type { Axis, Mat3 } from '../../engine/core/math';
+import type { Axis } from '../../engine/core/math';
 import { moveForLayer, type Move } from '../../engine/core/Move';
 import type { CubePuzzle } from '../../engine/puzzles/cubePuzzle';
 import { animation as sharedQueue, useCube } from '../../store/cubeStore';
 import { canTurn, useSettings } from '../../store/settingsStore';
+import { easeInOut, followDrag, quaternionOf, toScreen, TURN_SECONDS } from './shared';
 
 /** World units per grid step. Grid coordinates are doubled, so 0.5 makes every cubie one unit wide. */
 const STEP = 0.5;
-/** Seconds for a quarter turn at 1× speed. */
-export const TURN_SECONDS = 0.28;
-/** Pixels the pointer must travel before a drag on the cube commits to a turn. */
-export const DRAG_THRESHOLD = 14;
 
 // The queue is shared by every puzzle. While this model is mounted it holds a cube's states and moves.
 const animation: AnimationQueue<CubeState, Move> = sharedQueue;
@@ -54,23 +51,8 @@ const stickerMaterials = FACES.map(({ color }) => new MeshStandardMaterial({ col
 const dimmedSticker = new MeshStandardMaterial({ color: '#2e3138', roughness: 0.7 });
 
 // Scratch objects reused every frame, so animating allocates nothing.
-const scratchMatrix = new Matrix4();
 const turnAxis = new Vector3();
 const turnRotation = new Quaternion();
-
-/** The engine's 24 possible orientations as quaternions, converted once each and then reused. */
-const quaternions = new WeakMap<Mat3, Quaternion>();
-function quaternionOf(rot: Mat3): Quaternion {
-  let quaternion = quaternions.get(rot);
-  if (!quaternion) {
-    scratchMatrix.set(rot[0], rot[1], rot[2], 0, rot[3], rot[4], rot[5], 0, rot[6], rot[7], rot[8], 0, 0, 0, 0, 1);
-    quaternion = new Quaternion().setFromRotationMatrix(scratchMatrix);
-    quaternions.set(rot, quaternion);
-  }
-  return quaternion;
-}
-
-export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
  * Renders a cube puzzle from the animation queue.
@@ -177,36 +159,17 @@ function useDragToTurn(puzzle: CubePuzzle) {
     if (cubie.pos[faceAxis] !== faceSign * max) return; // not an outer face
 
     event.stopPropagation();
-    if (controls) controls.enabled = false; // the camera must not orbit while a layer is being dragged
     const grabbed = event.point.clone();
-    const { clientX, clientY } = event.nativeEvent;
-    const toScreen = (point: Vector3) => {
-      const projected = point.clone().project(camera);
-      return [(projected.x * size.width) / 2, (-projected.y * size.height) / 2];
-    };
-
-    const finish = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', finish);
-      window.removeEventListener('pointercancel', finish);
-      if (controls) controls.enabled = true;
-    };
-
-    const onMove = (pointer: PointerEvent) => {
-      const dx = pointer.clientX - clientX;
-      const dy = pointer.clientY - clientY;
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-
+    followDrag(event, controls, (dx, dy) => {
       // Project both directions the surface can slide in, and measure the drag along each.
-      const [x0, y0] = toScreen(grabbed);
+      const [x0, y0] = toScreen(grabbed, camera, size);
       let best: { axis: Axis; along: number } | null = null;
       for (const axis of [0, 1, 2] as const) {
         if (axis === faceAxis) continue;
-        const [x1, y1] = toScreen(grabbed.clone().setComponent(axis, grabbed.getComponent(axis) + 0.5));
+        const [x1, y1] = toScreen(grabbed.clone().setComponent(axis, grabbed.getComponent(axis) + 0.5), camera, size);
         const along = (dx * (x1 - x0) + dy * (y1 - y0)) / Math.hypot(x1 - x0, y1 - y0);
         if (Number.isFinite(along) && (!best || Math.abs(along) > Math.abs(best.along))) best = { axis, along };
       }
-      finish();
       if (!best || best.along === 0) return;
 
       // Sliding the surface along t turns the layer about n × t, which for unit axes is ± the third axis.
@@ -214,10 +177,6 @@ function useDragToTurn(puzzle: CubePuzzle) {
       const handedness = (best.axis - faceAxis + 3) % 3 === 1 ? 1 : -1;
       const move = moveForLayer(puzzle.table, layerAxis, cubie.pos[layerAxis], Math.sign(best.along) * faceSign * handedness);
       if (move) useCube.getState().turn([move]);
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', finish);
-    window.addEventListener('pointercancel', finish);
+    });
   };
 }

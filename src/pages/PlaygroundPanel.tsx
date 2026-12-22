@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, Copy, Play, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { Transport } from '../components/algorithm/Transport';
 import { Button, cx, IconButton, Label } from '../components/ui/ui';
+import { formatMoves } from '../engine/core/Move';
 import { puzzleOf } from '../engine/puzzles';
 import { useAlgorithm } from '../store/algorithmStore';
 import { firstBlocked, useCube } from '../store/cubeStore';
@@ -52,7 +53,7 @@ function History() {
       {scramble.length > 0 && (
         <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
           <span className="mr-2 text-[10px] tracking-[0.14em] text-faint uppercase">Scramble</span>
-          {scramble.map((move) => move.notation).join(' ')}
+          {formatMoves(scramble)}
         </p>
       )}
       {history.length === 0 ? (

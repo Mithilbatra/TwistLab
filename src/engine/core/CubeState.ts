@@ -87,7 +87,7 @@ export function centreFrame(state: CubeState, n: number): Mat3 {
  * off the centres: after a rotation, R turns whichever face is on the right now. Null
  * when no single face turns (slices, rotations) or the cube has no centres to go by.
  */
-export function turnedFace(state: CubeState, move: Pick<Move, 'axis' | 'layers'>, n: number): number | null {
+function turnedFace(state: CubeState, move: Pick<Move, 'axis' | 'layers'>, n: number): number | null {
   const max = n - 1;
   const outward = move.layers.includes(max);
   if (n % 2 === 0 || outward === move.layers.includes(-max)) return null;
