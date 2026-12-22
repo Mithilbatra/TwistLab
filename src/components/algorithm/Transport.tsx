@@ -17,11 +17,7 @@ export function Transport() {
   const state = useCube((s) => s.state);
   const puzzle = useCube((s) => puzzleOf(s.puzzleId));
   const { play, pause, next, previous, restart, close } = useAlgorithm.getState();
-  // Walk the puzzle back to where the sequence began, then forward, noting the face each move turns.
-  const faces = useMemo(
-    () => puzzle.faces(moves.slice(0, index).reduceRight((before, move) => puzzle.apply(before, puzzle.invert(move)), state), moves),
-    [state, moves, index, puzzle],
-  );
+  const faces = useMemo(() => puzzle.faces(state, moves, index), [puzzle, state, moves, index]);
   if (moves.length === 0) return null;
   const finished = index >= moves.length;
 

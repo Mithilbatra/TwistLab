@@ -197,6 +197,14 @@ describe('cube conventions', () => {
     // A 2×2 has no centres, so none of its faces has a colour of its own.
     expect(turnedFaces(cube2.createSolved(), moves(cube2, 'R U'), 2)).toEqual([null, null]);
   });
+
+  it('names the same colours from any point in a sequence', () => {
+    const solved = cube3.createSolved();
+    const sequence = randomMoves(cube3, 40, seeded(5));
+    const faces = turnedFaces(solved, sequence, 3);
+    for (let played = 1; played <= sequence.length; played++)
+      expect(turnedFaces(applyMoves(solved, sequence.slice(0, played)), sequence, 3, played), `after ${played}`).toEqual(faces);
+  });
 });
 
 describe('bigger cubes', () => {

@@ -81,6 +81,9 @@ export interface Puzzle<S, M extends { readonly notation: string }> extends Puzz
    * Everything else is drawn piece by piece.
    */
   readonly model: { readonly kind: 'cube' } | { readonly kind: 'clock' } | PieceModel<S, M>;
-  /** For each move of a sequence played from `start`: the colour (0 to 5) of the face it turns, or null if it turns no one face. */
-  faces(start: S, moves: readonly M[]): (number | null)[];
+  /**
+   * For each of `moves`: the colour (0 to 5) of the face it turns, or null if it turns no one face. `state` is where the
+   * puzzle is once the first `played` of them have been made, none by default.
+   */
+  faces(state: S, moves: readonly M[], played?: number): (number | null)[];
 }

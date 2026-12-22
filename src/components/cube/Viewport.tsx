@@ -160,7 +160,7 @@ function Backdrop() {
   const face = useCube((s) => {
     const puzzle = puzzleOf(s.puzzleId);
     const last = s.lastTurn && puzzle.parse(s.lastTurn.notation);
-    return last && last.ok ? (puzzle.faces(s.state, last.moves)[0] ?? null) : null;
+    return last && last.ok ? (puzzle.faces(s.state, last.moves, 1)[0] ?? null) : null;
   });
   return (
     // With no one face to name (a slice, a rotation, anything but an odd cube) the colour falls back to the section's own.

@@ -38,6 +38,6 @@ export function createCubePuzzle(size: number, info: Omit<PuzzleInfo, 'category'
     validate: (state) => validateCube(state, size),
     scramble: (random) => generateScramble(size, table, random),
     countsAsMove: (move) => move.layers.length < size,
-    faces: (start, moves) => turnedFaces(start, moves, size),
+    faces: (state, moves, played) => turnedFaces(state, moves, size, played),
   };
 }

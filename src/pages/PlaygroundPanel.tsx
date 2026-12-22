@@ -20,12 +20,10 @@ function History() {
   const list = useRef<HTMLOListElement>(null);
   const hidden = Math.max(0, history.length - HISTORY_SHOWN);
 
-  // Every move is a sticker in the colour of the face it turned. To find those colours, walk the puzzle back to
-  // where the first move shown started, then forward again.
+  // Every move is a sticker in the colour of the face it turned.
   const { shown, faces } = useMemo(() => {
     const shown = history.slice(-HISTORY_SHOWN);
-    const start = shown.reduceRight((before, move) => puzzle.apply(before, puzzle.invert(move)), state);
-    return { shown, faces: puzzle.faces(start, shown) };
+    return { shown, faces: puzzle.faces(state, shown, shown.length) };
   }, [history, state, puzzle]);
 
   // Keep the newest move in view.
