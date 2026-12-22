@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { InspectionInput } from '../components/timer/InspectionInput';
+import { SaveWarning } from '../components/ui/SaveWarning';
 import { Button, cx, Kbd, Label } from '../components/ui/ui';
 import { puzzleOf } from '../engine/puzzles';
 import { isMac } from '../hooks/useKeyboard';
@@ -127,6 +128,7 @@ export function SettingsPanel() {
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Solves, favourites, lesson progress and these settings are stored in this browser only.
         </p>
+        <SaveWarning />
         <div className="mt-3 flex flex-wrap gap-1.5 pb-1">
           <Button
             onClick={() => {

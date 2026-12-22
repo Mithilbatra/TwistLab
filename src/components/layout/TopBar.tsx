@@ -11,6 +11,7 @@ export function TopBar() {
   const puzzleId = useCube((s) => s.puzzleId);
   const view = useSettings((s) => s.view);
   const setView = useSettings((s) => s.setView);
+  const timing = useTimer((s) => s.phase !== 'idle');
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export function TopBar() {
         </select>
       </label>
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
-        <Button aria-label="Scramble" onClick={scramble}>
+        <Button aria-label="Scramble" disabled={timing} onClick={scramble}>
           <Shuffle />
           <span className="hidden sm:inline">Scramble</span>
         </Button>

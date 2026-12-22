@@ -6,6 +6,7 @@ import { PUZZLES, puzzleOf } from '../engine/puzzles';
 import { averageOf, formatTime, histogram } from '../utils/stats';
 import { useAlgorithm } from './algorithmStore';
 import { animation, useCube } from './cubeStore';
+import { useUnsaved } from './safeStorage';
 import { DEFAULT_KEYMAP, useSettings } from './settingsStore';
 import { useTimer } from './timerStore';
 
@@ -259,6 +260,18 @@ describe('timer', () => {
     expect(useTimer.getState().phase).toBe('running');
   });
 
+  it('keeps the scramble while a solve is under way', () => {
+    const timer = useTimer.getState();
+    timer.newScramble();
+    const { scramble } = useTimer.getState();
+    timer.press(0);
+    timer.release(0);
+    timer.newScramble(); // the Scramble button, in the middle of the solve
+    timer.press(1000);
+    expect(useTimer.getState().solves[0].scramble).toBe(scramble);
+    expect(useTimer.getState().scramble).not.toBe(scramble);
+  });
+
   it('cancels without recording, and deletes single solves', () => {
     const timer = useTimer.getState();
     timer.press(0);
@@ -320,9 +333,24 @@ describe('saved data', () => {
         useTimer.getState().newScramble();
       }).not.toThrow();
       expect(useSettings.getState().speed).toBe(2);
+      expect(useUnsaved.getState()['twistlab.settings']).toBe(true);
     } finally {
       full.mockRestore();
     }
+    useSettings.getState().setSpeed(3);
+    expect(useUnsaved.getState()['twistlab.settings']).toBe(false); // saving again, now that the browser lets it
+  });
+
+  it('saves a solve once, not at every step of the timer', () => {
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const timer = useTimer.getState();
+    timer.press(0);
+    timer.release(0);
+    timer.press(1000);
+    timer.release(1000);
+    const names = write.mock.calls.map(([name]) => name);
+    write.mockRestore();
+    expect(names).toEqual(['twistlab.timer']);
   });
 
   it('gives a key to one move family at a time', () => {

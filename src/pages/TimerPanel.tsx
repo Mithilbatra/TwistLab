@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Distribution } from '../components/statistics/Distribution';
 import { InspectionInput } from '../components/timer/InspectionInput';
+import { SaveWarning } from '../components/ui/SaveWarning';
 import { IconButton, Label } from '../components/ui/ui';
 import { useCube } from '../store/cubeStore';
 import { useTimer } from '../store/timerStore';
@@ -30,6 +31,7 @@ export function TimerPanel() {
     <div className="divide-y divide-dotted divide-white/20">
       <section aria-label="Statistics" className="px-4 py-4">
         <Label>Statistics</Label>
+        <SaveWarning />
         <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-4">
           {stats.map(([label, value]) => (
             <div key={label}>

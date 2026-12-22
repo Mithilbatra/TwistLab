@@ -1,20 +1,28 @@
-import { createJSONStorage } from 'zustand/middleware';
+import { create } from 'zustand';
+import type { PersistStorage } from 'zustand/middleware';
+import { shallow } from 'zustand/shallow';
 
-const quietly = <T>(action: () => T, fallback: T): T => {
-  try {
-    return action();
-  } catch {
-    return fallback;
-  }
-};
+/** The saved stores the browser last refused to write, by name: its storage is full or blocked. */
+export const useUnsaved = create<Record<string, boolean>>()(() => ({}));
 
 /**
- * `localStorage` that never throws. A full quota or a blocked store must not take the app down: it only stops saving.
- * Without this, zustand's persist writes after every state change and the error reaches whoever changed the state.
+ * `localStorage` for zustand's persist, which saves after every state change. This one writes only when something it
+ * saves has changed. If the browser refuses, the state still changes, and `useUnsaved` says that it was not saved.
  */
-export const safeStorage = <S>() =>
-  createJSONStorage<S>(() => ({
-    getItem: (name) => quietly(() => localStorage.getItem(name), null),
-    setItem: (name, value) => quietly(() => localStorage.setItem(name, value), undefined),
-    removeItem: (name) => quietly(() => localStorage.removeItem(name), undefined),
-  }));
+export function safeStorage<S>(): PersistStorage<S> {
+  let saved: S | undefined;
+  return {
+    getItem: (name) => JSON.parse(localStorage.getItem(name) ?? 'null'),
+    setItem: (name, value) => {
+      if (saved && shallow(saved, value.state)) return;
+      try {
+        localStorage.setItem(name, JSON.stringify(value));
+        saved = value.state;
+        useUnsaved.setState({ [name]: false });
+      } catch {
+        useUnsaved.setState({ [name]: true });
+      }
+    },
+    removeItem: (name) => localStorage.removeItem(name),
+  };
+}

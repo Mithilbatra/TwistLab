@@ -188,6 +188,20 @@ describe('timer keys', () => {
   });
 });
 
+describe('timer panel', () => {
+  it('says when the browser is not saving, until it is', () => {
+    render(<TimerPanel />);
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    act(() => useTimer.setState({ solves: [{ id: 'a', ms: 1000, scramble: 'R', puzzle: '3x3', at: 0 }] }));
+    full.mockRestore();
+    expect(screen.getByRole('alert').textContent).toContain('This browser is not saving');
+    act(() => useTimer.setState({ solves: [] }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
 describe('playground panel', () => {
   it('explains a syntax error and refuses to run the algorithm', () => {
     render(<PlaygroundPanel />);

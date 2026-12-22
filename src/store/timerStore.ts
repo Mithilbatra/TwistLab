@@ -86,6 +86,7 @@ export const useTimer = create<TimerStore>()(
       },
 
       newScramble: () => {
+        if (get().phase !== 'idle') return; // the solve under way is saved with the scramble it started from
         const moves = currentPuzzle().scramble();
         useCube.getState().load(moves);
         set({ scramble: formatMoves(moves) });
