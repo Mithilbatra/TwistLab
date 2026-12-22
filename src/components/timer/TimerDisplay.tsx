@@ -86,7 +86,7 @@ export function TimerDisplay() {
       >
         {phase === 'idle' ? formatTime(lastMs ?? 0) : null}
       </div>
-      <p className="mt-1.5 font-mono text-[10px] tracking-[0.04em] text-muted uppercase sm:mt-2 sm:tracking-[0.14em]">{hint}</p>
+      <p className="mt-1.5 text-xs text-muted sm:mt-2">{hint}</p>
     </div>
   );
 }

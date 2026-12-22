@@ -89,7 +89,7 @@ export function App() {
             className="relative flex h-9 shrink-0 items-center overflow-hidden bg-accent px-4 text-accent-ink transition-colors duration-300 lg:h-[5.5rem] lg:items-end lg:pb-3"
           >
             <div>
-              <div className="hidden font-mono text-[10px] font-semibold tracking-[0.2em] lg:block">
+              <div className="hidden font-mono text-xs font-semibold tracking-[0.2em] lg:block">
                 FACE 0{number} / 0{NAV.length}
               </div>
               <div className="display text-xl whitespace-nowrap uppercase lg:mt-1.5 lg:text-[28px]">{label}</div>

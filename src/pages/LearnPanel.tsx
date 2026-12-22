@@ -99,7 +99,7 @@ export function LearnPanel() {
       </div>
 
       <section className="px-4 py-4">
-        <p className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
+        <p className="font-mono text-xs tracking-[0.16em] text-muted uppercase">
           Step {step + 1} of {LESSONS.length}
         </p>
         <h3 className="display mt-1.5 text-[26px] text-zinc-50 uppercase">{lesson.title}</h3>

@@ -24,7 +24,7 @@ export function Distribution({ times }: { times: readonly number[] }) {
 
   return (
     <figure className="mt-1">
-      <p className="text-right text-[11px] text-zinc-400" aria-hidden="true">
+      <p className="text-right text-xs text-zinc-400" aria-hidden="true">
         {focused ? '' : 'Most often '}
         <span className="font-mono text-zinc-100">{range(shown)}</span> · {solves(shown.count)}
       </p>
@@ -47,7 +47,7 @@ export function Distribution({ times }: { times: readonly number[] }) {
           </li>
         ))}
       </ul>
-      <figcaption className="mt-1 flex justify-between font-mono text-[10px] text-faint">
+      <figcaption className="mt-1 flex justify-between font-mono text-xs text-faint">
         <span>{bins[0].from / 1000}s</span>
         <span>{bins[bins.length - 1].to / 1000}s</span>
       </figcaption>

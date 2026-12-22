@@ -174,7 +174,7 @@ function Backdrop() {
       <div aria-hidden="true" className="stage-aurora" />
       {last && (
         <div className="absolute top-4 left-5 sm:top-5 sm:left-6">
-          <div className="font-mono text-[10px] font-medium tracking-[0.2em] text-muted uppercase">Last move</div>
+          <div className="font-mono text-xs font-medium tracking-[0.2em] text-muted uppercase">Last move</div>
           <div
             key={last.serial}
             data-testid="current-move"
@@ -194,7 +194,8 @@ function CameraControls() {
   const fov = useSettings((s) => s.fov);
   const setFov = useSettings((s) => s.setFov);
   return (
-    <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-xl bg-panel/85 p-1 shadow-[inset_0_0_0_1px_#ffffff1a] backdrop-blur-md">
+    // Hidden when the stage is too short to hold them, as under a 7×7's scramble on a phone.
+    <div className="absolute right-3 bottom-3 flex items-center gap-0.5 [@container(height<3.5rem)]:hidden rounded-xl bg-panel/85 p-1 shadow-[inset_0_0_0_1px_#ffffff1a] backdrop-blur-md">
       <IconButton label="Zoom out" onClick={() => cameraActions.zoom(1.15)}>
         <ZoomOut />
       </IconButton>
@@ -205,7 +206,7 @@ function CameraControls() {
         <Focus />
       </IconButton>
       <label className="ml-1 hidden items-center gap-2 border-l border-dotted border-white/30 pr-2 pl-3 sm:flex">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">Perspective</span>
+        <span className="font-mono text-xs tracking-[0.14em] text-muted uppercase">Perspective</span>
         <input
           type="range"
           className="w-20"
@@ -244,7 +245,7 @@ export function Viewport() {
       {CORNERS.map((corner) => (
         <span key={corner} aria-hidden="true" className={cx('pointer-events-none absolute size-2.5 border-white/30', corner)} />
       ))}
-      <p className="pointer-events-none absolute top-5 right-6 hidden text-right font-mono text-[10px] leading-relaxed tracking-[0.14em] text-muted uppercase select-none sm:block">
+      <p className="pointer-events-none absolute top-5 right-6 hidden text-right text-xs leading-relaxed text-muted select-none sm:block">
         {turnable ? (
           <>
             Drag a piece to turn it

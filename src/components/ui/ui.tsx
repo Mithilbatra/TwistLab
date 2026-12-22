@@ -33,7 +33,7 @@ export function IconButton({ label, variant = 'ghost', className, ...props }: Bu
 
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className={cx('flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.16em] text-zinc-400 uppercase', className)}>
+    <h2 className={cx('flex items-center gap-2 font-mono text-xs font-medium tracking-[0.16em] text-zinc-400 uppercase', className)}>
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-[1px] bg-accent" />
       {children}
     </h2>

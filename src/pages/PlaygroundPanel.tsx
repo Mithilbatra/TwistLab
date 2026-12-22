@@ -50,7 +50,7 @@ function History() {
       </div>
       {scramble.length > 0 && (
         <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
-          <span className="mr-2 text-[10px] tracking-[0.14em] text-faint uppercase">Scramble</span>
+          <span className="mr-2 tracking-[0.14em] text-faint uppercase">Scramble</span>
           {formatMoves(scramble)}
         </p>
       )}

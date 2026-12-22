@@ -39,7 +39,7 @@ export function Sidebar() {
                 onClick={() => setView(target)}
                 className="facet flex h-12 w-full items-center justify-center gap-2 overflow-hidden px-2 md:h-full md:flex-col md:px-0 md:py-2.5"
               >
-                <span aria-hidden="true" className="hidden font-mono text-[10px] font-semibold tracking-wider opacity-70 md:block">
+                <span aria-hidden="true" className="hidden font-mono text-xs font-semibold tracking-wider opacity-70 md:block">
                   0{i + 1}
                 </span>
                 <span className="flex items-center md:flex-1">
@@ -47,7 +47,7 @@ export function Sidebar() {
                 </span>
                 {active && (
                   <>
-                    <span aria-hidden="true" className="truncate font-mono text-[11px] font-bold tracking-wider uppercase md:hidden">
+                    <span aria-hidden="true" className="truncate font-mono text-xs font-bold uppercase md:hidden">
                       {short}
                     </span>
                     <span

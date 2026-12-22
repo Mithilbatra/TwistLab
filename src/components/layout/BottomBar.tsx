@@ -157,7 +157,7 @@ export function BottomBar() {
       </div>
       <div className={cx('flex shrink-0 items-center gap-2', STATUS[status].tone)}>
         <span aria-hidden="true" className={cx('size-2 rounded-[2px]', STATUS[status].led)} />
-        <span data-testid="cube-status" className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+        <span data-testid="cube-status" className="font-mono font-semibold tracking-[0.14em] uppercase">
           {STATUS[status].label}
         </span>
       </div>

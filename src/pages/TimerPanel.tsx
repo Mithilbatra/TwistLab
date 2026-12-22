@@ -35,7 +35,7 @@ export function TimerPanel() {
         <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-4">
           {stats.map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">{label}</dt>
+              <dt className="font-mono text-xs text-muted uppercase">{label}</dt>
               <dd className="display mt-1 text-[26px] text-zinc-50">{value}</dd>
             </div>
           ))}
