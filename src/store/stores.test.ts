@@ -309,6 +309,22 @@ describe('saved data', () => {
     expect(useTimer.getState().solves).toEqual([]);
   });
 
+  it('keeps working when the browser refuses to save', () => {
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    try {
+      expect(() => {
+        useSettings.getState().setSpeed(2);
+        useAlgorithm.getState().setInput('R');
+        useTimer.getState().newScramble();
+      }).not.toThrow();
+      expect(useSettings.getState().speed).toBe(2);
+    } finally {
+      full.mockRestore();
+    }
+  });
+
   it('gives a key to one move family at a time', () => {
     useSettings.getState().bindKey('R', 'j');
     useSettings.getState().bindKey('U', 'j');

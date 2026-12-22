@@ -166,7 +166,8 @@ function Backdrop() {
     // With no one face to name (a slice, a rotation, anything but an odd cube) the colour falls back to the section's own.
     <div
       data-sticker={face ?? undefined}
-      data-solved={solved || undefined}
+      // Only a solve the player made is celebrated, not the solved cube the page opens with.
+      data-solved={(solved && !!last) || undefined}
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
       <div aria-hidden="true" className="stage-halo" />

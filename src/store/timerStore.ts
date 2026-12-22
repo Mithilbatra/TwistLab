@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { formatMoves } from '../engine/core/Move';
 import { PUZZLES, type PuzzleId } from '../engine/puzzles';
 import { currentPuzzle, useCube } from './cubeStore';
+import { safeStorage } from './safeStorage';
 import { useSettings } from './settingsStore';
 
 export interface Solve {
@@ -86,13 +88,14 @@ export const useTimer = create<TimerStore>()(
       newScramble: () => {
         const moves = currentPuzzle().scramble();
         useCube.getState().load(moves);
-        set({ scramble: moves.map((move) => move.notation).join(' ') });
+        set({ scramble: formatMoves(moves) });
       },
 
       removeSolve: (id) => set((s) => ({ solves: s.solves.filter((solve) => solve.id !== id) })),
     }),
     {
       name: 'twistlab.timer',
+      storage: safeStorage(),
       partialize: ({ solves }) => ({ solves }),
       merge: (saved, current) => {
         const solves = (saved as { solves?: unknown } | null)?.solves;

@@ -307,7 +307,7 @@ test('the Algorithm Lab demonstrates an algorithm and remembers favourites', asy
 });
 
 test('Learn mode demonstrates a step on the cube', async ({ page }) => {
-  await page.getByRole('button', { name: 'Learn', exact: true }).click();
+  await page.getByRole('button', { name: 'Learn' }).click();
   await expect(page.getByRole('heading', { name: 'White cross' })).toBeVisible();
   await page.getByRole('button', { name: 'Demo: White facing you' }).click();
   await expect(position(page)).toHaveText('4 / 4', { timeout: 10_000 });
