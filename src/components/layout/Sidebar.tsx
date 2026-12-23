@@ -33,7 +33,7 @@ export function Sidebar() {
               <button
                 type="button"
                 title={label}
-                aria-label={`0${i + 1} ${label}`}
+                aria-label={`0${i + 1} ${short}`}
                 aria-current={active ? 'page' : undefined}
                 data-sticker={face}
                 onClick={() => setView(target)}

@@ -151,7 +151,7 @@ test('switches to the 2×2 and uses only the moves it has', async ({ page }) => 
   await expect(page.getByRole('alert')).toContainText('This puzzle has no M move');
 
   // The library lists every puzzle by category. Choosing one puts it on the stage; Play opens the playground.
-  await page.getByRole('button', { name: 'Puzzle Library' }).click();
+  await page.getByRole('button', { name: '05 Library' }).click();
   await expect(page.getByRole('region', { name: 'Classic Cubes' })).toContainText('6 of 6 playable');
   await expect(page.getByText('Coming soon')).toHaveCount(8);
   await page.getByRole('button', { name: /3×3 Rubik's Cube/ }).click();
@@ -292,7 +292,7 @@ test('solves a shape mod by shape, and turns its pieces by dragging', async ({ p
 });
 
 test('the Algorithm Lab demonstrates an algorithm and remembers favourites', async ({ page }) => {
-  await page.getByRole('button', { name: 'Algorithm Lab' }).click();
+  await page.getByRole('button', { name: '02 Lab' }).click();
   await page.getByRole('tab', { name: 'PLL' }).click();
   await page.getByRole('button', { name: 'Execute T perm' }).click();
   await expect(status(page)).toHaveText('Unsolved'); // the demo starts from the case the algorithm solves
@@ -301,13 +301,13 @@ test('the Algorithm Lab demonstrates an algorithm and remembers favourites', asy
 
   await page.getByRole('button', { name: 'Add to favourites' }).first().click();
   await page.reload();
-  await page.getByRole('button', { name: 'Algorithm Lab' }).click();
+  await page.getByRole('button', { name: '02 Lab' }).click();
   await page.getByRole('tab', { name: 'Favourites' }).click();
   await expect(page.getByRole('heading', { name: 'Ua perm' })).toBeVisible();
 });
 
 test('Learn mode demonstrates a step on the cube', async ({ page }) => {
-  await page.getByRole('button', { name: 'Learn' }).click();
+  await page.getByRole('button', { name: '03 Learn' }).click();
   await expect(page.getByRole('heading', { name: 'White cross' })).toBeVisible();
   await page.getByRole('button', { name: 'Demo: White facing you' }).click();
   await expect(position(page)).toHaveText('4 / 4', { timeout: 10_000 });
@@ -318,7 +318,7 @@ test('Learn mode demonstrates a step on the cube', async ({ page }) => {
 });
 
 test('the timer records a solve with Space and keeps it across a reload', async ({ page }) => {
-  await page.getByRole('button', { name: 'Timer & Statistics' }).click();
+  await page.getByRole('button', { name: '04 Timer' }).click();
   await expect(page.getByTestId('timer-scramble')).not.toBeEmpty();
   await expect(status(page)).toHaveText('Unsolved'); // the cube shows the scramble
 
@@ -334,7 +334,7 @@ test('the timer records a solve with Space and keeps it across a reload', async 
   await expect(moveCount(page)).toHaveText('0');
 
   await page.reload();
-  await page.getByRole('button', { name: 'Timer & Statistics' }).click();
+  await page.getByRole('button', { name: '04 Timer' }).click();
   await expect(solves).toHaveCount(1);
   await page.getByRole('button', { name: 'Delete solve 1' }).click();
   await expect(solves).toHaveCount(0);
@@ -357,9 +357,9 @@ test.describe('on a phone', () => {
 
     await page.getByRole('button', { name: 'Execute', exact: true }).click();
     await expect(position(page)).toHaveText('4 / 4');
-    await page.getByRole('button', { name: 'Timer & Statistics' }).click();
+    await page.getByRole('button', { name: '04 Timer' }).click();
     await expect(page.getByTestId('timer-readout')).toBeVisible();
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: '06 Settings' }).click();
     await expect(page.getByRole('button', { name: 'Restore defaults' })).toBeVisible();
   });
 });
