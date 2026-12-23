@@ -1,31 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { BufferAttribute, BufferGeometry, Color, Matrix4, MeshStandardMaterial, Quaternion, Vector3, type Mesh } from 'three';
+import { BufferAttribute, BufferGeometry, Color, MeshStandardMaterial, Quaternion, Vector3, type Mesh } from 'three';
 import { STICKERS } from '../../engine/puzzles';
 import type { PieceModel as Model } from '../../engine/puzzles/PuzzleEngine';
 import { animation, useCube } from '../../store/cubeStore';
 import { canTurn, useSettings } from '../../store/settingsStore';
-import { DRAG_THRESHOLD, easeInOut, TURN_SECONDS } from './CubeModel';
+import { easeInOut, followDrag, quaternionOf, toScreen, TURN_SECONDS } from './shared';
 
 const BODY = new Color('#0b0c0e');
 const COLOURS = STICKERS.map((hex) => new Color(hex));
 // One material for every piece: each corner of each triangle carries its own colour, body or sticker.
 const plastic = new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.05 });
-
-// Scratch objects reused every frame, so animating allocates nothing.
-const scratchMatrix = new Matrix4();
-
-/** A puzzle's rotations as quaternions, converted once each and then reused. */
-const quaternions = new WeakMap<readonly number[], Quaternion>();
-function quaternionOf(rot: readonly number[]): Quaternion {
-  let quaternion = quaternions.get(rot);
-  if (!quaternion) {
-    scratchMatrix.set(rot[0], rot[1], rot[2], 0, rot[3], rot[4], rot[5], 0, rot[6], rot[7], rot[8], 0, 0, 0, 0, 1);
-    quaternion = new Quaternion().setFromRotationMatrix(scratchMatrix);
-    quaternions.set(rot, quaternion);
-  }
-  return quaternion;
-}
 
 /**
  * Renders any puzzle that is modelled piece by piece, from the animation queue.
@@ -35,7 +20,6 @@ function quaternionOf(rot: readonly number[]): Quaternion {
  * and the pieces riding on a turn in progress are turned a little further about
  * that turn's axis. Nothing is integrated over time, so the model cannot drift.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function PieceModel({ model }: { model: Model<any, any> }) {
   const meshes = useRef<(Mesh | null)[]>([]);
   const invalidate = useThree((s) => s.invalidate);
@@ -117,29 +101,11 @@ export function PieceModel({ model }: { model: Model<any, any> }) {
     if (grips.length === 0) return;
 
     event.stopPropagation();
-    if (controls) controls.enabled = false; // the camera must not orbit while a piece is being dragged
     const grabbed = event.point.clone();
     const facing = event.face.normal.clone().transformDirection(event.object.matrixWorld);
     const centre = event.object.getWorldPosition(new Vector3());
-    const { clientX, clientY } = event.nativeEvent;
-    const toScreen = (point: Vector3) => {
-      const projected = point.clone().project(camera);
-      return [(projected.x * size.width) / 2, (-projected.y * size.height) / 2];
-    };
-
-    const finish = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', finish);
-      window.removeEventListener('pointercancel', finish);
-      if (controls) controls.enabled = true;
-    };
-
-    const onMove = (pointer: PointerEvent) => {
-      const dx = pointer.clientX - clientX;
-      const dy = pointer.clientY - clientY;
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-
-      const [x0, y0] = toScreen(grabbed);
+    followDrag(event, controls, (dx, dy) => {
+      const [x0, y0] = toScreen(grabbed, camera, size);
       let best: { turn(direction: 1 | -1): unknown; along: number } | null = null;
       for (const grip of grips) {
         const axis = new Vector3(...grip.axis);
@@ -148,17 +114,12 @@ export function PieceModel({ model }: { model: Model<any, any> }) {
         // Where the grabbed point would head if this turn went counter-clockwise about its axis.
         const heading = axis.cross(grabbed.clone().sub(centre));
         if (heading.lengthSq() < 1e-6) continue;
-        const [x1, y1] = toScreen(grabbed.clone().addScaledVector(heading.normalize(), 0.5));
+        const [x1, y1] = toScreen(grabbed.clone().addScaledVector(heading.normalize(), 0.5), camera, size);
         const along = (dx * (x1 - x0) + dy * (y1 - y0)) / Math.hypot(x1 - x0, y1 - y0);
         if (Number.isFinite(along) && (!best || Math.abs(along) > Math.abs(best.along))) best = { turn: grip.turn, along };
       }
-      finish();
       if (best && best.along !== 0) useCube.getState().turn([best.turn(best.along > 0 ? 1 : -1) as { notation: string }]);
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', finish);
-    window.addEventListener('pointercancel', finish);
+    });
   };
 
   return (

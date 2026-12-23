@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { safeStorage } from './safeStorage';
 
 export type View = 'playground' | 'lab' | 'learn' | 'timer' | 'library' | 'settings';
 
@@ -61,6 +62,7 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'twistlab.settings',
+      storage: safeStorage(),
       partialize: ({ speed, inspection, fov, keymap }) => ({ speed, inspection, fov, keymap }),
       // Saved data is untrusted: an old or hand-edited entry must not put the app in a broken state.
       merge: (saved, current) => {

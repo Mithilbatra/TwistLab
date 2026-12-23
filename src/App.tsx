@@ -1,9 +1,9 @@
-import { useEffect, type ComponentType } from 'react';
-import { Viewport } from './components/cube/Viewport';
+import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react';
 import { BottomBar } from './components/layout/BottomBar';
 import { NAV, Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { TimerDisplay } from './components/timer/TimerDisplay';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useKeyboard } from './hooks/useKeyboard';
 import { LabPanel } from './pages/LabPanel';
 import { LearnPanel } from './pages/LearnPanel';
@@ -12,6 +12,7 @@ import { PlaygroundPanel } from './pages/PlaygroundPanel';
 import { SettingsPanel } from './pages/SettingsPanel';
 import { TimerPanel } from './pages/TimerPanel';
 import { useAlgorithm } from './store/algorithmStore';
+import { animation, useCube } from './store/cubeStore';
 import { useSettings, type View } from './store/settingsStore';
 
 const PANELS: Record<View, ComponentType> = {
@@ -22,6 +23,28 @@ const PANELS: Record<View, ComponentType> = {
   library: LibraryPanel,
   settings: SettingsPanel,
 };
+
+// three.js is two thirds of the script, so the 3D stage loads on its own and the rest of the page can appear first.
+const Viewport = lazy(() => import('./components/cube/Viewport').then((module) => ({ default: module.Viewport })));
+
+/** Said in the stage's place while the puzzle loads, or when it cannot be drawn. */
+const StageNote = ({ children }: { children: ReactNode }) => (
+  <div className="stage grid min-h-0 flex-1 place-items-center p-6 text-center text-xs leading-relaxed text-muted">{children}</div>
+);
+
+/** With no 3D view (WebGL is off, or the stage failed to load) turns finish at once, so playback and the timer still work. */
+function NoStage() {
+  useEffect(() => {
+    animation.instant = true;
+    animation.reset(useCube.getState().state);
+  }, []);
+  return (
+    <StageNote>
+      The 3D view could not start. WebGL may be switched off in this browser, or the page did not finish loading. Reload, or try another
+      browser. Notation, history and the timer still work.
+    </StageNote>
+  );
+}
 
 /**
  * One shell for every section. The puzzle stays on stage in the middle and never
@@ -51,7 +74,11 @@ export function App() {
           <TopBar />
           <div className="tile flex min-h-0 flex-1 flex-col overflow-hidden">
             {view === 'timer' && <TimerDisplay />}
-            <Viewport />
+            <ErrorBoundary fallback={<NoStage />}>
+              <Suspense fallback={<StageNote>Loading the puzzle…</StageNote>}>
+                <Viewport />
+              </Suspense>
+            </ErrorBoundary>
             <BottomBar />
           </div>
         </main>
@@ -62,7 +89,7 @@ export function App() {
             className="relative flex h-9 shrink-0 items-center overflow-hidden bg-accent px-4 text-accent-ink transition-colors duration-300 lg:h-[5.5rem] lg:items-end lg:pb-3"
           >
             <div>
-              <div className="hidden font-mono text-[10px] font-semibold tracking-[0.2em] lg:block">
+              <div className="hidden font-mono text-xs font-semibold tracking-[0.2em] lg:block">
                 FACE 0{number} / 0{NAV.length}
               </div>
               <div className="display text-xl whitespace-nowrap uppercase lg:mt-1.5 lg:text-[28px]">{label}</div>

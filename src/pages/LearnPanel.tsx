@@ -99,7 +99,7 @@ export function LearnPanel() {
       </div>
 
       <section className="px-4 py-4">
-        <p className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
+        <p className="font-mono text-xs tracking-[0.16em] text-muted uppercase">
           Step {step + 1} of {LESSONS.length}
         </p>
         <h3 className="display mt-1.5 text-[26px] text-zinc-50 uppercase">{lesson.title}</h3>
@@ -124,7 +124,7 @@ export function LearnPanel() {
             return (
               <li key={item.name} className="flex items-start gap-3 pb-1">
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-medium text-zinc-100">{item.name}</h4>
+                  <h3 className="font-medium text-zinc-100">{item.name}</h3>
                   <p className="text-xs text-muted">{item.when}</p>
                   <Stickers moves={strip.moves} faces={strip.faces} className="mt-2" />
                 </div>

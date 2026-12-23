@@ -33,21 +33,22 @@ export function Sidebar() {
               <button
                 type="button"
                 title={label}
-                aria-label={label}
+                aria-label={`0${i + 1} ${short}`}
                 aria-current={active ? 'page' : undefined}
                 data-sticker={face}
                 onClick={() => setView(target)}
                 className="facet flex h-12 w-full items-center justify-center gap-2 overflow-hidden px-2 md:h-full md:flex-col md:px-0 md:py-2.5"
               >
-                <span aria-hidden="true" className="hidden font-mono text-[10px] font-semibold tracking-wider opacity-70 md:block">
+                {/* The space after the number never shows. It keeps number and name two words, as they are in the label. */}
+                <span aria-hidden="true" className="hidden font-mono text-xs font-semibold tracking-wider md:block">
                   0{i + 1}
-                </span>
+                </span>{' '}
                 <span className="flex items-center md:flex-1">
                   <Icon size={19} strokeWidth={2} className="shrink-0" />
                 </span>
                 {active && (
                   <>
-                    <span aria-hidden="true" className="truncate font-mono text-[11px] font-bold tracking-wider uppercase md:hidden">
+                    <span aria-hidden="true" className="truncate font-mono text-xs font-bold uppercase md:hidden">
                       {short}
                     </span>
                     <span

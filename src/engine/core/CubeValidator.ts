@@ -1,4 +1,4 @@
-import { applyMove, centreFrame, createSolvedCube, type CubeState, type Cubie } from './CubeState';
+import { applyMove, centreFrame, createSolvedCube, isCentre, type CubeState, type Cubie } from './CubeState';
 import { determinant, IDENTITY, multiply, sameValues, transform, transpose, type Vec3 } from './math';
 
 /**
@@ -123,6 +123,5 @@ function reachableParities(n: number): Set<number> {
 
 function centresAreRigid(state: CubeState, n: number): boolean {
   const frame = centreFrame(state, n);
-  const centres = state.filter((c) => c.home.filter((v) => v === 0).length === 2);
-  return determinant(frame) === 1 && centres.every((c) => sameValues(c.pos, transform(frame, c.home)));
+  return determinant(frame) === 1 && state.filter(isCentre).every((c) => sameValues(c.pos, transform(frame, c.home)));
 }

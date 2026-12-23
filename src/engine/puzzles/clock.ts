@@ -41,7 +41,7 @@ export const PIN_SETS: Readonly<Record<string, readonly Pin[]>> = {
   L: ['UL', 'DL'],
 };
 /** Seen from behind the clock is mirrored left to right: the front's top-left axle is the back's top-right. */
-export const BEHIND: Readonly<Record<number, number>> = { 0: 2, 2: 0, 6: 8, 8: 6 };
+const BEHIND: Readonly<Record<number, number>> = { 0: 2, 2: 0, 6: 8, 8: 6 };
 
 const hours = (n: number) => ((n % 12) + 12) % 12;
 

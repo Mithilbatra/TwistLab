@@ -100,7 +100,7 @@ Two WCA puzzles do not turn in layers about fixed cuts, so each has an engine of
 
 ## Saved data
 
-There is no backend. Everything is stored in `localStorage` under `twistlab.settings`, `twistlab.algorithms` (input, favourites, lesson progress) and `twistlab.timer` (solves), and validated when it is loaded. **Settings → Saved data** deletes solves or resets lesson progress. The stores are the only place that reads or writes saved data, so accounts and sync could be added behind them.
+There is no backend. Everything is stored in `localStorage` under `twistlab.settings`, `twistlab.algorithms` (input, favourites, lesson progress) and `twistlab.timer` (solves), and validated when it is loaded. **Settings → Saved data** deletes solves or resets lesson progress. If the browser refuses to save, the app keeps running and says so there and in the timer. The stores are the only place that reads or writes saved data, so accounts and sync could be added behind them.
 
 ## Adding a puzzle
 

@@ -1,4 +1,4 @@
-import type { V3 } from '../core/geometry';
+import type { Vec3 } from '../core/math';
 import type { ParseResult } from '../core/MoveParser';
 
 /**
@@ -59,9 +59,9 @@ export interface PieceModel<S, M> {
    * The rigid turns `move` makes from `state`: about which axis, by what angle, and which pieces ride on each.
    * Usually one; a Square-1 turns its top and bottom layers at once.
    */
-  turning(state: S, move: M): readonly { axis: V3; angle: number; moving: readonly boolean[] }[];
+  turning(state: S, move: M): readonly { axis: Vec3; angle: number; moving: readonly boolean[] }[];
   /** The turns that would take piece `i` with them: each one's axis, and the move for a turn either way about it. */
-  grips(state: S, i: number): { axis: V3; turn(direction: 1 | -1): M }[];
+  grips(state: S, i: number): { axis: Vec3; turn(direction: 1 | -1): M }[];
 }
 
 /** A playable puzzle: its mechanics, what the library says about it, and what the 3D view needs to draw it. */
@@ -81,6 +81,9 @@ export interface Puzzle<S, M extends { readonly notation: string }> extends Puzz
    * Everything else is drawn piece by piece.
    */
   readonly model: { readonly kind: 'cube' } | { readonly kind: 'clock' } | PieceModel<S, M>;
-  /** For each move of a sequence played from `start`: the colour (0 to 5) of the face it turns, or null if it turns no one face. */
-  faces(start: S, moves: readonly M[]): (number | null)[];
+  /**
+   * For each of `moves`: the colour (0 to 5) of the face it turns, or null if it turns no one face. `state` is where the
+   * puzzle is once the first `played` of them have been made, none by default.
+   */
+  faces(state: S, moves: readonly M[], played?: number): (number | null)[];
 }

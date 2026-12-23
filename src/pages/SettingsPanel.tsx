@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { InspectionInput } from '../components/timer/InspectionInput';
+import { SaveWarning } from '../components/ui/SaveWarning';
 import { Button, cx, Kbd, Label } from '../components/ui/ui';
 import { puzzleOf } from '../engine/puzzles';
 import { isMac } from '../hooks/useKeyboard';
@@ -10,10 +12,9 @@ import { useTimer } from '../store/timerStore';
 export function SettingsPanel() {
   const speed = useSettings((s) => s.speed);
   const fov = useSettings((s) => s.fov);
-  const inspection = useSettings((s) => s.inspection);
   const keymap = useSettings((s) => s.keymap);
   const puzzle = useCube((s) => puzzleOf(s.puzzleId));
-  const { setSpeed, setFov, setInspection, bindKey, resetKeymap } = useSettings.getState();
+  const { setSpeed, setFov, bindKey, resetKeymap } = useSettings.getState();
   /** The move family waiting for its new key, if any. */
   const [binding, setBinding] = useState<string | null>(null);
 
@@ -77,15 +78,7 @@ export function SettingsPanel() {
             Inspection time
             <span className="ml-2 text-xs text-faint">seconds, 0 for none</span>
           </span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={LIMITS.inspection[0]}
-            max={LIMITS.inspection[1]}
-            value={inspection}
-            onChange={(event) => setInspection(event.target.valueAsNumber)}
-            className="h-8 w-16 rounded-lg border border-line bg-base px-2 text-right font-mono text-sm text-zinc-50 focus:border-accent focus:outline-none"
-          />
+          <InspectionInput />
         </label>
       </section>
 
@@ -135,6 +128,7 @@ export function SettingsPanel() {
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Solves, favourites, lesson progress and these settings are stored in this browser only.
         </p>
+        <SaveWarning />
         <div className="mt-3 flex flex-wrap gap-1.5 pb-1">
           <Button
             onClick={() => {
@@ -152,6 +146,21 @@ export function SettingsPanel() {
             Reset lesson progress
           </Button>
         </div>
+      </section>
+
+      <section className="px-4 py-4">
+        <Label>About</Label>
+        <p className="mt-1 pb-1 text-xs text-muted [&_a]:text-zinc-100 [&_a]:underline [&_a]:underline-offset-2">
+          Built by{' '}
+          <a href="https://github.com/Mithilbatra" target="_blank" rel="noreferrer">
+            Mithil Batra
+          </a>
+          . The source is{' '}
+          <a href="https://github.com/Mithilbatra/TwistLab" target="_blank" rel="noreferrer">
+            on GitHub
+          </a>
+          .
+        </p>
       </section>
     </div>
   );

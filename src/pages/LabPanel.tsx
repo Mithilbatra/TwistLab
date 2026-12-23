@@ -25,7 +25,7 @@ function AlgorithmRow({ algorithm, favourite, active }: { algorithm: Algorithm; 
       {active && <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-1 rounded-r bg-accent" />}
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-semibold text-zinc-50">{algorithm.name}</h3>
-        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted uppercase">
+        <span className="flex items-center gap-1.5 font-mono text-xs tracking-wider text-muted uppercase">
           <span className="flex gap-0.5" aria-hidden="true">
             {[1, 2, 3].map((level) => (
               <span key={level} className={cx('size-1.5 rounded-[1px]', level <= algorithm.difficulty ? 'bg-accent' : 'bg-white/15')} />
@@ -33,7 +33,7 @@ function AlgorithmRow({ algorithm, favourite, active }: { algorithm: Algorithm; 
           </span>
           {DIFFICULTY[algorithm.difficulty]}
         </span>
-        <span className="ml-auto font-mono text-[10px] font-medium tracking-[0.12em] text-faint uppercase">{algorithm.categories[0]}</span>
+        <span className="ml-auto font-mono text-xs font-medium tracking-[0.12em] text-faint uppercase">{algorithm.categories[0]}</span>
         <IconButton
           label={favourite ? 'Remove from favourites' : 'Add to favourites'}
           aria-pressed={favourite}

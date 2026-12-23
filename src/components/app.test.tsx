@@ -16,6 +16,7 @@ import { animation, useCube } from '../store/cubeStore';
 import { DEFAULT_KEYMAP, useSettings } from '../store/settingsStore';
 import { useTimer } from '../store/timerStore';
 import { BottomBar } from './layout/BottomBar';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 // Practice positions are random. Pin them to each lesson's first case so the test knows the solution.
 vi.mock('../engine/algorithms/lessons', async (original) => {
@@ -69,6 +70,13 @@ describe('keyboard control', () => {
     expect(history()).toBe("R U' r x");
     expect(screen.getByTestId('move-count').textContent).toBe('3'); // the rotation is not a move
     expect(screen.getByTestId('cube-status').textContent).toBe('Unsolved');
+  });
+
+  it('reads the physical key when the layout is not Latin', () => {
+    render(<Harness />);
+    press('к', { code: 'KeyR' }); // on a Russian layout the R key types "к"
+    press('Г', { code: 'KeyU', shiftKey: true });
+    expect(history()).toBe("R U'");
   });
 
   it('does not repeat a turn while a key is held', () => {
@@ -175,6 +183,22 @@ describe('timer keys', () => {
     expect(useSettings.getState().inspection).toBe(8);
     fireEvent.change(field, { target: { value: '500' } });
     expect(useSettings.getState().inspection).toBe(60);
+    fireEvent.change(field, { target: { value: '' } });
+    expect(useSettings.getState().inspection).toBe(0); // a cleared box means no inspection, not "keep the old number"
+  });
+});
+
+describe('timer panel', () => {
+  it('says when the browser is not saving, until it is', () => {
+    render(<TimerPanel />);
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    act(() => useTimer.setState({ solves: [{ id: 'a', ms: 1000, scramble: 'R', puzzle: '3x3', at: 0 }] }));
+    full.mockRestore();
+    expect(screen.getByRole('alert').textContent).toContain('This browser is not saving');
+    act(() => useTimer.setState({ solves: [] }));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 
@@ -346,5 +370,21 @@ describe('settings panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete all solves' }));
     expect(useTimer.getState().solves).toEqual([]);
     confirm.mockRestore();
+  });
+});
+
+describe('error boundary', () => {
+  it('shows its fallback instead of a blank page when something below it throws', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {}); // React logs the error it catches
+    const Broken = () => {
+      throw new Error('no WebGL');
+    };
+    render(
+      <ErrorBoundary fallback={<p>fallback</p>}>
+        <Broken />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('fallback')).toBeTruthy();
+    logged.mockRestore();
   });
 });

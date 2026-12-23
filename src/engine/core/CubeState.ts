@@ -1,5 +1,5 @@
 import { IDENTITY, multiply, quarterTurns, transform, type Mat3, type Vec3 } from './math';
-import { layerCoords, type Move } from './Move';
+import { invertMoves, layerCoords, type Move } from './Move';
 
 /**
  * A cubie is a rigid body: the engine tracks where it is and how it is turned, and
@@ -69,6 +69,9 @@ export function isSolved(state: CubeState, n: number): boolean {
   return true;
 }
 
+/** The piece in the middle of a face, which only an odd cube has. */
+export const isCentre = (cubie: Cubie): boolean => cubie.home.filter((v) => v === 0).length === 2;
+
 /**
  * How an odd cube is turned as a whole, read off its centres: the rotation that
  * carries each centre from home to where it is now. Any other piece is solved
@@ -77,7 +80,7 @@ export function isSolved(state: CubeState, n: number): boolean {
 export function centreFrame(state: CubeState, n: number): Mat3 {
   const max = n - 1;
   const image = (axis: number): Vec3 =>
-    state.find((c) => c.home[axis] === max && c.home.filter((v) => v === 0).length === 2)!.pos;
+    state.find((c) => c.home[axis] === max && isCentre(c))!.pos;
   const [x, y, z] = [image(0), image(1), image(2)];
   return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]].map((v) => v / max);
 }
@@ -87,7 +90,7 @@ export function centreFrame(state: CubeState, n: number): Mat3 {
  * off the centres: after a rotation, R turns whichever face is on the right now. Null
  * when no single face turns (slices, rotations) or the cube has no centres to go by.
  */
-export function turnedFace(state: CubeState, move: Pick<Move, 'axis' | 'layers'>, n: number): number | null {
+function turnedFace(state: CubeState, move: Pick<Move, 'axis' | 'layers'>, n: number): number | null {
   const max = n - 1;
   const outward = move.layers.includes(max);
   if (n % 2 === 0 || outward === move.layers.includes(-max)) return null;
@@ -97,12 +100,15 @@ export function turnedFace(state: CubeState, move: Pick<Move, 'axis' | 'layers'>
   return home * 2 + (frame[move.axis * 3 + home] > 0 === outward ? 0 : 1);
 }
 
-/** `turnedFace` for every move of a sequence played in order from `start`. */
-export function turnedFaces(start: CubeState, moves: readonly Move[], n: number): (number | null)[] {
-  let state = start;
+/**
+ * `turnedFace` for each of `moves`, when the first `played` of them have already been made and led to `state`.
+ * Only the centres are turned, as they alone say which colour is where: a long sequence stays quick even on a 7×7.
+ */
+export function turnedFaces(state: CubeState, moves: readonly Move[], n: number, played = 0): (number | null)[] {
+  let centres = applyMoves(state.filter(isCentre), invertMoves(moves.slice(0, played)));
   return moves.map((move) => {
-    const face = turnedFace(state, move, n);
-    state = applyMove(state, move);
+    const face = turnedFace(centres, move, n);
+    centres = applyMove(centres, move);
     return face;
   });
 }

@@ -9,7 +9,7 @@ const LEVELS = ['', 'Beginner', 'Easy', 'Intermediate', 'Hard', 'Expert'];
 
 function Difficulty({ level }: { level: number }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-wider text-muted uppercase">
+    <span className="flex shrink-0 items-center gap-1.5 font-mono text-xs tracking-wider text-muted uppercase">
       <span className="flex gap-0.5" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((step) => (
           <span key={step} className={cx('size-1.5 rounded-[1px]', step <= level ? 'bg-accent' : 'bg-white/15')} />
@@ -85,7 +85,7 @@ export function LibraryPanel() {
                       <Lock size={13} className="shrink-0 text-faint" />
                       <span className="truncate">{puzzle.name}</span>
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] tracking-wider text-faint uppercase">Coming soon</span>
+                    <span className="shrink-0 font-mono text-xs tracking-wider text-faint uppercase">Coming soon</span>
                   </span>
                   <span className="mt-1 flex items-start justify-between gap-3">
                     <span className="text-xs leading-relaxed text-faint">{puzzle.summary}</span>

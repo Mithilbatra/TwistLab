@@ -83,7 +83,8 @@ export function invertMove(move: Move): Move {
 /** The sequence that undoes `moves`: reversed order, each move inverted. */
 export const invertMoves = (moves: readonly Move[]): Move[] => moves.map(invertMove).reverse();
 
-export const formatMoves = (moves: readonly Move[]): string => moves.map((move) => move.notation).join(' ');
+/** A sequence as it is written: each move's notation, one space apart. Any puzzle's moves will do. */
+export const formatMoves = (moves: readonly { readonly notation: string }[]): string => moves.map((move) => move.notation).join(' ');
 
 /** The named move that turns the single layer at `coord` by one quarter turn, if the puzzle has one. */
 export function moveForLayer(table: MoveTable, axis: Axis, coord: number, turns: number): Move | null {

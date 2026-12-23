@@ -5,7 +5,7 @@ import type { AnimationQueue } from '../../engine/animation/AnimationQueue';
 import { clockTurn, movingDials, PIN_SETS, type ClockMove, type ClockState } from '../../engine/puzzles/clock';
 import { animation as sharedQueue, useCube } from '../../store/cubeStore';
 import { canTurn, useSettings } from '../../store/settingsStore';
-import { DRAG_THRESHOLD, easeInOut, TURN_SECONDS } from './CubeModel';
+import { easeInOut, followDrag, TURN_SECONDS } from './shared';
 
 // The queue is shared by every puzzle. While this model is mounted it holds the Clock's states and moves.
 const animation: AnimationQueue<ClockState, ClockMove> = sharedQueue;
@@ -118,32 +118,17 @@ export function ClockModel() {
     const dial = event.intersections[0]?.object.userData.dial as number | undefined;
     if (dial === undefined || animation.busy || event.nativeEvent.button !== 0 || !canTurn(useSettings.getState().view)) return;
     event.stopPropagation();
-    if (controls) controls.enabled = false;
     const [x, y] = at(dial, false);
     const centre = clock.current!.localToWorld(new Vector3(x, y, FACE)).project(camera);
     const middle = [((centre.x + 1) * size.width) / 2, ((1 - centre.y) * size.height) / 2];
     const { clientX, clientY } = event.nativeEvent;
     const { left, top } = (event.nativeEvent.target as HTMLElement).getBoundingClientRect();
     const grab = [clientX - left - middle[0], clientY - top - middle[1]];
-
-    const finish = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', finish);
-      window.removeEventListener('pointercancel', finish);
-      if (controls) controls.enabled = true;
-    };
-    const onMove = (pointer: PointerEvent) => {
-      const dx = pointer.clientX - clientX;
-      const dy = pointer.clientY - clientY;
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      finish();
+    followDrag(event, controls, (dx, dy) => {
       // On screen, with y pointing down, a positive cross product is a clockwise swing round the dial.
       const cross = grab[0] * dy - grab[1] * dx;
       if (cross !== 0) useCube.getState().turn([clockTurn(GRAB[dial], cross > 0 ? 1 : -1)]);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', finish);
-    window.addEventListener('pointercancel', finish);
+    });
   };
 
   const dials = (behind: boolean) =>

@@ -8,7 +8,6 @@ export interface Step {
 }
 
 /** A puzzle's state. Every puzzle has its own kind, and only that puzzle ever looks inside one. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Opaque = any;
 
 /** What the 3D model shows. It trails the logical state in `useCube` while turns animate. */

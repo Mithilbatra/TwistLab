@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { animation, currentPuzzle, useCube, type Step } from './cubeStore';
+import { safeStorage } from './safeStorage';
 
 interface AlgorithmStore {
   /** Text in the playground input. */
@@ -106,6 +107,7 @@ export const useAlgorithm = create<AlgorithmStore>()(
     }),
     {
       name: 'twistlab.algorithms',
+      storage: safeStorage(),
       partialize: ({ input, favourites, completedLessons }) => ({ input, favourites, completedLessons }),
       merge: (saved, current) => {
         const s = (saved ?? {}) as Partial<AlgorithmStore>;

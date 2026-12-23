@@ -1,4 +1,4 @@
-import type { V3 } from '../core/geometry';
+import type { Vec3 } from '../core/math';
 import { CLOCK } from './clock';
 import { createCubePuzzle } from './cubePuzzle';
 import type { Puzzle, PuzzleInfo } from './PuzzleEngine';
@@ -12,7 +12,7 @@ export const STICKERS = [
 ] as const;
 const [RED, ORANGE, WHITE, YELLOW, GREEN, BLUE, PURPLE, PINK, LIME, CYAN, GREY, CREAM, GOLD, SILVER] = STICKERS.keys();
 
-const SIDES: readonly V3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const SIDES: readonly Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /** A box whose six faces lie the given distances from the centre, coloured in face order. */
 const box = (reach: readonly number[], colours: readonly number[] = [RED, ORANGE, WHITE, YELLOW, GREEN, BLUE]) =>
   SIDES.map((n, i) => ({ n, d: reach[i], colour: colours[i] }));
@@ -22,8 +22,8 @@ const box = (reach: readonly number[], colours: readonly number[] = [RED, ORANGE
  * centre, or a 2×2 when `half` is 0. The frame says which way its right, up and
  * front point, which need not be the way the outer shape faces.
  */
-function mechanism(half: number, right: V3 = SIDES[0], up: V3 = SIDES[2], front: V3 = SIDES[4]) {
-  const back = (v: V3): V3 => [-v[0], -v[1], -v[2]];
+function mechanism(half: number, right: Vec3 = SIDES[0], up: Vec3 = SIDES[2], front: Vec3 = SIDES[4]) {
+  const back = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
   const axes = [right, back(right), up, back(up), front, back(front)].map((dir) => ({ dir, order: 4 }));
   const moves: Record<string, { axis: number; lo?: number; hi?: number }> = {};
   [...'RLUDFB'].forEach((face, axis) => {
@@ -41,7 +41,7 @@ const CUBE_HELP = "Written like a 3×3: faces R L U D F B, slices M E S, wide r,
 const CUBE_SCRAMBLE = { from: [...'RLUDFB'], length: 20 };
 
 // A tetrahedron with a corner on top: U, then L and R at the front of the base, and B behind.
-const TETRA: readonly V3[] = [
+const TETRA: readonly Vec3[] = [
   [0, 1, 0],
   [-Math.sqrt(2 / 3), -1 / 3, Math.SQRT2 / 3],
   [Math.sqrt(2 / 3), -1 / 3, Math.SQRT2 / 3],
@@ -77,21 +77,21 @@ const SKEWB: TwistDef = {
   shell: box([1, 1, 1, 1, 1, 1]),
   // Held with the top, front and right faces in view: R is the far right corner, U the far top one,
   // L the far left one, and B the corner out of sight at the back.
-  axes: ([[1, -1, -1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]] as V3[]).map((dir) => ({ dir, order: 3 })),
+  axes: ([[1, -1, -1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]] as Vec3[]).map((dir) => ({ dir, order: 3 })),
   moves: Object.fromEntries([...'RULB'].map((name, axis) => [name, { axis, lo: 0 }])),
   scramble: { from: [...'RULB'], length: 11 },
 };
 
 // The twelve faces of a dodecahedron: one on top, a ring of five tilted up, a ring of five tilted down, one underneath.
-const ring = (height: number, turn: number): V3[] =>
+const ring = (height: number, turn: number): Vec3[] =>
   Array.from({ length: 5 }, (_, k) => {
     const angle = ((90 + turn - 72 * k) * Math.PI) / 180;
     return [(2 * Math.cos(angle)) / Math.sqrt(5), height / Math.sqrt(5), (2 * Math.sin(angle)) / Math.sqrt(5)];
   });
-const MEGAMINX_FACES: readonly (readonly [string, V3, number])[] = [
+const MEGAMINX_FACES: readonly (readonly [string, Vec3, number])[] = [
   ['U', [0, 1, 0], WHITE],
-  ...ring(1, 0).map((n, k): [string, V3, number] => [['F', 'R', 'BR', 'BL', 'L'][k], n, [GREEN, RED, BLUE, YELLOW, PURPLE][k]]),
-  ...ring(-1, -36).map((n, k): [string, V3, number] => [['DR', 'DBR', 'B', 'DBL', 'DL'][k], n, [PINK, CYAN, CREAM, LIME, ORANGE][k]]),
+  ...ring(1, 0).map((n, k): [string, Vec3, number] => [['F', 'R', 'BR', 'BL', 'L'][k], n, [GREEN, RED, BLUE, YELLOW, PURPLE][k]]),
+  ...ring(-1, -36).map((n, k): [string, Vec3, number] => [['DR', 'DBR', 'B', 'DBL', 'DL'][k], n, [PINK, CYAN, CREAM, LIME, ORANGE][k]]),
   ['D', [0, -1, 0], GREY],
 ];
 // How far from the centre each face is cut. It leaves the corners, edges and centre of a face about a third of its width each.
@@ -122,8 +122,8 @@ const MEGAMINX: TwistDef = {
     ]).flat(),
 };
 
-const CORNERS: readonly V3[] = [1, -1].flatMap((y) => [1, -1].flatMap((z) => [1, -1].map((x): V3 => [x, y, z])));
-const cornerName = ([x, y, z]: V3) => (y > 0 ? 'U' : 'D') + (z > 0 ? 'F' : 'B') + (x > 0 ? 'R' : 'L');
+const CORNERS: readonly Vec3[] = [1, -1].flatMap((y) => [1, -1].flatMap((z) => [1, -1].map((x): Vec3 => [x, y, z])));
+const cornerName = ([x, y, z]: Vec3) => (y > 0 ? 'U' : 'D') + (z > 0 ? 'F' : 'B') + (x > 0 ? 'R' : 'L');
 
 const DINO: TwistDef = {
   id: 'dino',
@@ -211,7 +211,7 @@ const BARREL: TwistDef = {
   shell: [
     ...box([1.5, 1.5, 1.5, 1.5, 1.5, 1.5]),
     // Each slice runs from one cut of the mechanism to the next, so an upright edge piece keeps a single face.
-    ...([[1, 0, 1], [1, 0, -1], [-1, 0, -1], [-1, 0, 1]] as V3[]).map((n, i) => ({ n, d: 2, colour: [PURPLE, PINK, LIME, CYAN][i] })),
+    ...([[1, 0, 1], [1, 0, -1], [-1, 0, -1], [-1, 0, 1]] as Vec3[]).map((n, i) => ({ n, d: 2, colour: [PURPLE, PINK, LIME, CYAN][i] })),
   ],
   ...mechanism(0.5),
   solvedBy: 'shape',
@@ -246,7 +246,6 @@ export type PuzzleId = keyof typeof PUZZLES;
  * back to the puzzle that made it and never looks inside, so this is the one place
  * the types are let go.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyPuzzle = Puzzle<any, any>;
 export const puzzleOf = (id: PuzzleId): AnyPuzzle => PUZZLES[id];
 

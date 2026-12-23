@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Distribution } from '../components/statistics/Distribution';
+import { InspectionInput } from '../components/timer/InspectionInput';
+import { SaveWarning } from '../components/ui/SaveWarning';
 import { IconButton, Label } from '../components/ui/ui';
 import { useCube } from '../store/cubeStore';
-import { LIMITS, useSettings } from '../store/settingsStore';
 import { useTimer } from '../store/timerStore';
 import { averageOf, formatTime } from '../utils/stats';
 
@@ -12,7 +13,6 @@ const show = (ms: number | null) => (ms === null ? '–' : formatTime(ms));
 export function TimerPanel() {
   const puzzleId = useCube((s) => s.puzzleId);
   const allSolves = useTimer((s) => s.solves);
-  const inspection = useSettings((s) => s.inspection);
   // Statistics are kept per puzzle: a 2×2 time says nothing about a 3×3 average.
   const solves = useMemo(() => allSolves.filter((solve) => solve.puzzle === puzzleId), [allSolves, puzzleId]);
   const times = solves.map((solve) => solve.ms);
@@ -31,10 +31,11 @@ export function TimerPanel() {
     <div className="divide-y divide-dotted divide-white/20">
       <section aria-label="Statistics" className="px-4 py-4">
         <Label>Statistics</Label>
+        <SaveWarning />
         <dl className="mt-3 grid grid-cols-3 gap-x-3 gap-y-4">
           {stats.map(([label, value]) => (
             <div key={label}>
-              <dt className="font-mono text-[10px] tracking-[0.1em] text-muted uppercase">{label}</dt>
+              <dt className="font-mono text-xs text-muted uppercase">{label}</dt>
               <dd className="display mt-1 text-[26px] text-zinc-50">{value}</dd>
             </div>
           ))}
@@ -51,16 +52,7 @@ export function TimerPanel() {
           Inspection
           <span className="ml-2 text-xs text-faint">seconds, 0 for none</span>
         </label>
-        <input
-          id="inspection"
-          type="number"
-          inputMode="numeric"
-          min={LIMITS.inspection[0]}
-          max={LIMITS.inspection[1]}
-          value={inspection}
-          onChange={(event) => useSettings.getState().setInspection(event.target.valueAsNumber)}
-          className="h-8 w-16 rounded-lg border border-line bg-base px-2 text-right font-mono text-sm text-zinc-50 focus:border-accent focus:outline-none"
-        />
+        <InspectionInput id="inspection" />
       </section>
 
       <section aria-label="Solve history">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, Copy, Play, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { Transport } from '../components/algorithm/Transport';
 import { Button, cx, IconButton, Label } from '../components/ui/ui';
+import { formatMoves } from '../engine/core/Move';
 import { puzzleOf } from '../engine/puzzles';
 import { useAlgorithm } from '../store/algorithmStore';
 import { firstBlocked, useCube } from '../store/cubeStore';
@@ -19,12 +20,10 @@ function History() {
   const list = useRef<HTMLOListElement>(null);
   const hidden = Math.max(0, history.length - HISTORY_SHOWN);
 
-  // Every move is a sticker in the colour of the face it turned. To find those colours, walk the puzzle back to
-  // where the first move shown started, then forward again.
+  // Every move is a sticker in the colour of the face it turned.
   const { shown, faces } = useMemo(() => {
     const shown = history.slice(-HISTORY_SHOWN);
-    const start = shown.reduceRight((before, move) => puzzle.apply(before, puzzle.invert(move)), state);
-    return { shown, faces: puzzle.faces(start, shown) };
+    return { shown, faces: puzzle.faces(state, shown, shown.length) };
   }, [history, state, puzzle]);
 
   // Keep the newest move in view.
@@ -51,8 +50,8 @@ function History() {
       </div>
       {scramble.length > 0 && (
         <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
-          <span className="mr-2 text-[10px] tracking-[0.14em] text-faint uppercase">Scramble</span>
-          {scramble.map((move) => move.notation).join(' ')}
+          <span className="mr-2 tracking-[0.14em] text-faint uppercase">Scramble</span>
+          {formatMoves(scramble)}
         </p>
       )}
       {history.length === 0 ? (
@@ -158,7 +157,7 @@ export function PlaygroundPanel() {
         {!parsed.ok && (
           <div id="algorithm-error" role="alert" className="mt-2 text-xs leading-relaxed">
             <p className="text-cube-red">
-              {parsed.error.message} <span className="opacity-70">(character {parsed.error.index + 1})</span>
+              {parsed.error.message} (character {parsed.error.index + 1})
             </p>
             <code className="mt-1 block truncate font-mono text-muted">
               {input.slice(0, parsed.error.index)}

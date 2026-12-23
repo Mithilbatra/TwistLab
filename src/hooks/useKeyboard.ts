@@ -16,10 +16,18 @@ const isTyping = (target: EventTarget | null) =>
 /** A focused control that already uses Space and the arrow keys itself. */
 const isControl = (target: EventTarget | null) => matches(target, 'button, a[href], input, summary, [role=button]');
 
+/**
+ * The letter a key stands for: the one printed on it if that is A–Z, otherwise its physical key. So a Russian "к" is still R,
+ * and so is Alt+R, which macOS types as "®".
+ */
+function keyName(event: KeyboardEvent) {
+  if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase();
+  return /^Key[A-Z]$/.test(event.code) ? event.code[3].toLowerCase() : event.key.toLowerCase();
+}
+
 function onKeyDown(event: KeyboardEvent) {
   if (isTyping(event.target)) return;
-  // Alt changes the character a key produces on macOS (Alt+R is "®"), so read the physical key instead.
-  const key = event.altKey && /^Key[A-Z]$/.test(event.code) ? event.code[3].toLowerCase() : event.key.toLowerCase();
+  const key = keyName(event);
   const cube = useCube.getState();
   const { view, keymap } = useSettings.getState();
 

@@ -119,7 +119,7 @@ npm test          # unit and component tests (Vitest)
 npm run test:e2e  # end-to-end tests in a real browser (Playwright)
 ```
 
-CI runs the unit tests on every push before it deploys. Randomised tests use a seeded generator, so a failure names the seed that reproduces it. [docs/TESTING.md](docs/TESTING.md) lists what each suite checks.
+CI runs the unit tests, the build and the browser tests on every pull request, and the unit tests again before each deploy. Randomised tests use a seeded generator, so a failure names the seed that reproduces it. [docs/TESTING.md](docs/TESTING.md) lists what each suite checks.
 
 ## Known limits
 
