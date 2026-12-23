@@ -12,8 +12,7 @@ concurrency:
 
 jobs:
   test:
-    # A Mac has a graphics chip. Elsewhere Chrome draws WebGL in software, too slowly for the browser tests.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,4 +23,16 @@ jobs:
       - run: npm test
       # The build type-checks first, so this also catches type errors.
       - run: npm run build
+
+  # A Mac has a graphics chip. Elsewhere Chrome draws WebGL in software, too slowly for these tests.
+  # Free Macs can be scarce, so nothing else waits for one.
+  browser:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run test:e2e
