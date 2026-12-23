@@ -15,6 +15,9 @@ export default defineConfig({
     // Runs in the Chrome already installed on this machine. To use Playwright's own Chromium instead,
     // delete this line and run `npx playwright install chromium`.
     channel: 'chrome',
+    // GitHub's machines have no graphics chip. Chrome runs WebGL in software there, and skips the painting itself:
+    // that is the slow part, and no test looks at the picture.
+    launchOptions: { args: process.env.CI ? ['--enable-unsafe-swiftshader', '--disable-gl-drawing-for-tests'] : [] },
   },
   webServer: {
     command: `npm run dev -- --port ${port} --strictPort`,
