@@ -124,7 +124,7 @@ export function LearnPanel() {
             return (
               <li key={item.name} className="flex items-start gap-3 pb-1">
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-medium text-zinc-100">{item.name}</h4>
+                  <h3 className="font-medium text-zinc-100">{item.name}</h3>
                   <p className="text-xs text-muted">{item.when}</p>
                   <Stickers moves={strip.moves} faces={strip.faces} className="mt-2" />
                 </div>

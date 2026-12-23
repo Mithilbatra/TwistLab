@@ -157,7 +157,7 @@ export function PlaygroundPanel() {
         {!parsed.ok && (
           <div id="algorithm-error" role="alert" className="mt-2 text-xs leading-relaxed">
             <p className="text-cube-red">
-              {parsed.error.message} <span className="opacity-70">(character {parsed.error.index + 1})</span>
+              {parsed.error.message} (character {parsed.error.index + 1})
             </p>
             <code className="mt-1 block truncate font-mono text-muted">
               {input.slice(0, parsed.error.index)}
