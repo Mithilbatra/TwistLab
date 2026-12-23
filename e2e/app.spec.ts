@@ -5,6 +5,8 @@ const moveCount = (page: Page) => page.getByTestId('move-count');
 const position = (page: Page) => page.getByTestId('playback-position');
 const algorithmField = (page: Page) => page.getByRole('textbox', { name: 'Algorithm' });
 const choosePuzzle = (page: Page, name: string) => page.getByRole('combobox', { name: 'Puzzle' }).selectOption({ label: name });
+// The puzzle ignores drags mid-turn, so wait for it to stop. The dev server hands a test the very module the app is using.
+const atRest = (page: Page) => page.evaluate("import('/src/store/cubeStore.ts').then(({ animation }) => animation.whenIdle())");
 
 // Every flow below must also run clean: no console errors and no uncaught exceptions.
 let errors: string[];
@@ -118,7 +120,7 @@ test('dragging a face turns a layer, dragging the background only orbits', async
     await page.mouse.down();
     await page.mouse.move(centre.x + fromX + byX, centre.y + fromY + byY, { steps: 8 });
     await page.mouse.up();
-    await page.waitForTimeout(300); // let the turn finish: the cube ignores drags mid-turn
+    await atRest(page);
   };
   const currentMove = page.getByTestId('current-move');
 
@@ -283,7 +285,7 @@ test('solves a shape mod by shape, and turns its pieces by dragging', async ({ p
   await expect(page.getByTestId('current-move')).toHaveText(/^[RLUDFBMES]'?$/);
 
   // A drag that starts on the background still only moves the camera.
-  await page.waitForTimeout(400);
+  await atRest(page);
   await page.mouse.move(box.x + 24, box.y + 120);
   await page.mouse.down();
   await page.mouse.move(box.x + 160, box.y + 170, { steps: 8 });
